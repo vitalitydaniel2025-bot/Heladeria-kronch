@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Heladería Kronch | Helado artesanal con delivery en Balvanera y Once</title>
+<meta name="description" content="Helado artesanal servido en el momento, abierto hasta las 2 AM. Armá tu pedido y mandalo por WhatsApp. La Rioja 98, Balvanera / Once, CABA.">
+<meta name="theme-color" content="#FFFDF9">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script>
+tailwind.config = { theme: { extend: {
+  fontFamily: { display: ['Fraunces','Georgia','serif'], sans: ['"Plus Jakarta Sans"','system-ui','sans-serif'] },
+  colors: { crema:'#FFFDF9', navy:'#1E293B', coral:'#F43F5E', pista:'#10B981' }
+}}};
+</script>
+<style>
+  html { scroll-behavior: smooth; scroll-padding-top: 76px; }
+  body { background:#FFFDF9; color:#1E293B; }
+  .card { background:#fff; border:1.5px solid #1E293B; border-radius:1.25rem; }
+  .pop { box-shadow:4px 4px 0 #1E293B; }
+  .btn { transition: transform .15s, box-shadow .15s; }
+  .btn:hover { transform: translate(-2px,-2px); }
+  .btn:active { transform: translate(2px,2px); }
+  .size-card { transition: transform .15s, box-shadow .15s, background .15s; text-align:left; cursor:pointer; }
+  .size-card:hover { transform: translate(-2px,-2px); box-shadow:6px 6px 0 #1E293B; }
+  .size-card[aria-pressed="true"] { background:#FFF1F3; box-shadow:6px 6px 0 #F43F5E; border-color:#F43F5E; }
+  .flavor { transition: transform .12s, background .15s; }
+  .flavor:active { transform: scale(.96); }
+  .flavor[aria-pressed="true"] { background:#10B981; color:#fff; border-color:#10B981; }
+  .chip { animation: chipin .25s ease-out; }
+  @keyframes chipin { from { transform: scale(.6); opacity:0 } to { transform: scale(1); opacity:1 } }
+  .scoop { transform-origin: 50% 100%; animation: bob 3.2s ease-in-out infinite; }
+  @keyframes bob { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-6px) } }
+  .drip { animation: drip 2.6s ease-in-out infinite; transform-origin: top; }
+  @keyframes drip { 0%,100% { transform: scaleY(1) } 50% { transform: scaleY(1.25) } }
+  .dot-open { animation: pulse 1.8s ease-in-out infinite; }
+  @keyframes pulse { 0%,100% { opacity:1 } 50% { opacity:.35 } }
+  .marquee { display:flex; width:max-content; animation: slide 28s linear infinite; }
+  @keyframes slide { to { transform: translateX(-50%) } }
+  input[type=text], input[type=number] { background:#fff; border:1.5px solid #1E293B; border-radius:.75rem; padding:.7rem .9rem; width:100%; font-size:16px; }
+  input:focus-visible, button:focus-visible, a:focus-visible, summary:focus-visible { outline:3px solid #F43F5E; outline-offset:2px; }
+  .radio-pill input { position:absolute; opacity:0; }
+  .radio-pill span { display:block; text-align:center; border:1.5px solid #1E293B; border-radius:.75rem; padding:.65rem .5rem; font-weight:600; background:#fff; cursor:pointer; }
+  .radio-pill input:checked + span { background:#1E293B; color:#fff; }
+  .radio-pill input:focus-visible + span { outline:3px solid #F43F5E; outline-offset:2px; }
+  @media (prefers-reduced-motion: reduce) { * { animation:none !important; transition:none !important; scroll-behavior:auto !important; } }
+</style>
+</head>
+<body class="font-sans antialiased">
+
+<!-- HEADER -->
+<header class="fixed top-0 inset-x-0 z-40 bg-crema/95 backdrop-blur border-b-[1.5px] border-navy">
+  <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+    <a href="#top" class="font-display font-black text-2xl tracking-tight leading-none" aria-label="Kronch, ir al inicio">KRONCH<span class="text-coral">.</span></a>
+    <div id="openBadge" class="flex items-center gap-2 text-xs sm:text-sm font-semibold bg-white border-[1.5px] border-navy rounded-full px-3 py-1.5">
+      <span id="openDot" class="w-2.5 h-2.5 rounded-full bg-pista dot-open"></span>
+      <span id="openText">Abierto ahora (hasta 02:00 hs)</span>
+    </div>
+    <a href="#carrito" class="btn relative flex items-center gap-2 bg-navy text-white rounded-full pl-3 pr-4 py-2 text-sm font-bold" aria-label="Ir al carrito">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.8a2 2 0 0 0 2-1.5L21 8H6"/><circle cx="10" cy="20" r="1.2"/><circle cx="17" cy="20" r="1.2"/></svg>
+      <span>Carrito</span>
+      <span id="cartCount" class="absolute -top-2 -right-1 min-w-[22px] h-[22px] px-1 grid place-items-center rounded-full bg-coral text-white text-xs font-bold border-2 border-crema">0</span>
+    </a>
+  </div>
+</header>
+
+<main id="top" class="pt-16">
+
+<!-- HERO -->
+<section class="max-w-5xl mx-auto px-4 pt-10 pb-12 grid md:grid-cols-[1.25fr_1fr] gap-8 items-center">
+  <div>
+    <p class="inline-block bg-pista/15 text-[#047857] border-[1.5px] border-pista rounded-full px-3 py-1 text-sm font-semibold">Delivery propio en Balvanera y Once • Abierto hasta las 2 AM</p>
+    <h1 class="font-display font-black text-[2.6rem] sm:text-6xl leading-[1.02] mt-5 tracking-tight">Tu antojo de helado artesanal, directo a tu puerta.</h1>
+    <p class="mt-5 text-lg text-navy/80 max-w-md leading-relaxed">Elegí tus potes, cucuruchos y sabores favoritos en segundos y mandá tu pedido listo por WhatsApp.</p>
+    <div class="mt-7 flex flex-wrap items-center gap-4">
+      <a href="#tamanos" class="btn pop inline-block bg-coral text-white font-bold text-lg rounded-2xl border-[1.5px] border-navy px-6 py-3.5">Armar mi pedido ahora</a>
+      <p class="text-sm font-semibold text-navy/70">Sin comisiones de apps: pedís directo con nosotros.</p>
+    </div>
+  </div>
+  <div class="relative mx-auto w-64 sm:w-72" aria-hidden="true">
+    <svg viewBox="0 0 240 320" class="w-full h-auto">
+      <ellipse cx="120" cy="305" rx="70" ry="9" fill="#1E293B" opacity=".12"/>
+      <g class="scoop" style="animation-delay:.4s"><circle cx="120" cy="64" r="48" fill="#10B981" stroke="#1E293B" stroke-width="3"/><path d="M92 40c8-10 22-14 34-10" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none" opacity=".6"/></g>
+      <g class="scoop"><circle cx="120" cy="130" r="54" fill="#F43F5E" stroke="#1E293B" stroke-width="3"/><path d="M82 112c6-14 20-22 36-22" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none" opacity=".55"/>
+        <path d="M70 168c4 20 14 22 18 8 3 14 14 14 16 0 4 16 16 16 18 0 4 14 16 12 18-4 3 12 14 10 18-6 0 0-30 14-88 2z" fill="#F43F5E" stroke="#1E293B" stroke-width="3" class="drip"/></g>
+      <path d="M72 178 L120 302 L168 178 Z" fill="#F2C078" stroke="#1E293B" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M86 196 L148 196 M96 222 L142 222 M108 252 L132 252 M92 190 L130 296 M148 190 L110 296" stroke="#1E293B" stroke-width="2" opacity=".35"/>
+    </svg>
+  </div>
+</section>
+
+<!-- FRANJA -->
+<div class="bg-navy text-crema overflow-hidden border-y-[1.5px] border-navy" aria-hidden="true">
+  <div class="marquee py-3 font-display font-bold text-xl whitespace-nowrap">
+    <span class="px-5">Helado artesanal servido en el momento</span><span class="text-coral">•</span>
+    <span class="px-5">Abierto hasta las 2 AM</span><span class="text-pista">•</span>
+    <span class="px-5">Envío directo sin comisiones</span><span class="text-coral">•</span>
+    <span class="px-5">La Rioja 98, Balvanera</span><span class="text-pista">•</span>
+    <span class="px-5">Helado artesanal servido en el momento</span><span class="text-coral">•</span>
+    <span class="px-5">Abierto hasta las 2 AM</span><span class="text-pista">•</span>
+    <span class="px-5">Envío directo sin comisiones</span><span class="text-coral">•</span>
+    <span class="px-5">La Rioja 98, Balvanera</span><span class="text-pista">•</span>
+  </div>
+</div>
+
+<!-- PASO 1 -->
+<section id="tamanos" class="max-w-5xl mx-auto px-4 pt-14">
+  <div class="flex flex-wrap items-end justify-between gap-3">
+    <div>
+      <p class="font-semibold text-coral">Paso 1 de 2</p>
+      <h2 class="font-display font-black text-3xl sm:text-4xl tracking-tight">Elegí el tamaño</h2>
+    </div>
+    <button id="editToggle" type="button" class="text-sm font-bold underline underline-offset-4 decoration-2 decoration-coral" aria-pressed="false">Editar precios</button>
+  </div>
+  <p class="mt-2 text-sm text-navy/70">Los precios son editables: tocá "Editar precios" para actualizarlos cuando cambien.</p>
+  <div id="sizes" class="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+</section>
+
+<!-- PASO 2 -->
+<section id="sabores" class="max-w-5xl mx-auto px-4 pt-16">
+  <p class="font-semibold text-coral">Paso 2 de 2</p>
+  <h2 class="font-display font-black text-3xl sm:text-4xl tracking-tight">Elegí los sabores</h2>
+  <div class="mt-6 grid lg:grid-cols-[1.3fr_1fr] gap-6 items-start">
+    <div class="card p-4 sm:p-5">
+      <div id="tabs" role="tablist" class="flex gap-2 overflow-x-auto pb-2 -mx-1 px-1"></div>
+      <div id="flavorGrid" role="tabpanel" class="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+    </div>
+    <div class="card pop p-5 lg:sticky lg:top-24">
+      <h3 class="font-display font-bold text-xl">Tu pote en armado</h3>
+      <p id="buildTitle" class="mt-1 text-sm text-navy/70">Primero elegí un tamaño.</p>
+      <div id="chips" class="mt-4 flex flex-wrap gap-2 min-h-[44px]" aria-live="polite"></div>
+      <p id="buildCounter" class="mt-3 text-sm font-semibold"></p>
+      <button id="addBtn" type="button" class="btn mt-4 w-full bg-pista text-white font-bold rounded-xl border-[1.5px] border-navy py-3 disabled:opacity-40 disabled:cursor-not-allowed" disabled>Agregar al pedido</button>
+    </div>
+  </div>
+</section>
+
+<!-- CARRITO -->
+<section id="carrito" class="max-w-5xl mx-auto px-4 pt-16">
+  <h2 class="font-display font-black text-3xl sm:text-4xl tracking-tight">Tu pedido</h2>
+  <div class="mt-6 grid lg:grid-cols-2 gap-6 items-start">
+    <div class="card p-5">
+      <div id="cartList" class="divide-y divide-navy/15"></div>
+      <div class="mt-4 pt-4 border-t-[1.5px] border-navy flex items-center justify-between">
+        <span class="font-bold">Total</span>
+        <span id="cartTotal" class="font-display font-black text-3xl">$0</span>
+      </div>
+    </div>
+    <div class="card pop p-5">
+      <h3 class="font-display font-bold text-xl">Datos de entrega</h3>
+      <div class="mt-4 space-y-4">
+        <div>
+          <label for="nombre" class="block text-sm font-semibold mb-1">Nombre</label>
+          <input id="nombre" type="text" autocomplete="name" placeholder="Tu nombre">
+        </div>
+        <fieldset>
+          <legend class="text-sm font-semibold mb-1">¿Cómo lo recibís?</legend>
+          <div class="grid grid-cols-2 gap-2">
+            <label class="radio-pill relative"><input type="radio" name="entrega" value="envio" checked><span>Envío a domicilio</span></label>
+            <label class="radio-pill relative"><input type="radio" name="entrega" value="retiro"><span>Retiro en La Rioja 98</span></label>
+          </div>
+        </fieldset>
+        <div id="direccionWrap">
+          <label for="direccion" class="block text-sm font-semibold mb-1">Dirección de entrega</label>
+          <input id="direccion" type="text" autocomplete="street-address" placeholder="Calle, número, piso y depto">
+        </div>
+        <fieldset>
+          <legend class="text-sm font-semibold mb-1">Forma de pago</legend>
+          <div class="grid grid-cols-2 gap-2">
+            <label class="radio-pill relative"><input type="radio" name="pago" value="Efectivo" checked><span>Efectivo</span></label>
+            <label class="radio-pill relative"><input type="radio" name="pago" value="Transferencia"><span>Transferencia</span></label>
+          </div>
+        </fieldset>
+        <p id="formError" class="text-sm font-semibold text-coral min-h-[1.25rem]" role="alert"></p>
+        <button id="sendBtn" type="button" class="btn pop w-full flex items-center justify-center gap-2 bg-[#25D366] text-navy font-bold text-lg rounded-2xl border-[1.5px] border-navy py-3.5">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.2-.7-2.7-1.1-4.4-3.8-4.6-4-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.3 0 .5l-.3.5-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.8-.1 1.4z"/></svg>
+          Enviar pedido por WhatsApp
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- UBICACIÓN -->
+<section id="ubicacion" class="max-w-5xl mx-auto px-4 pt-16 pb-20">
+  <div class="card pop overflow-hidden grid md:grid-cols-2">
+    <div class="bg-pista p-6 sm:p-8 text-navy border-b-[1.5px] md:border-b-0 md:border-r-[1.5px] border-navy">
+      <h2 class="font-display font-black text-3xl tracking-tight">Venite a la heladería</h2>
+      <p class="mt-3 font-medium leading-relaxed">Helado servido en el momento, hasta que la noche diga basta.</p>
+    </div>
+    <div class="p-6 sm:p-8 space-y-5">
+      <div>
+        <h3 class="font-bold">Dirección</h3>
+        <p class="mt-1">La Rioja 98, Balvanera / Once, CABA</p>
+      </div>
+      <div>
+        <h3 class="font-bold">Horario</h3>
+        <p class="mt-1">Todos los días de 12:00 a 02:00 hs</p>
+      </div>
+      <a href="https://www.google.com/maps/search/?api=1&query=La+Rioja+98+Balvanera+Buenos+Aires" target="_blank" rel="noopener" class="btn inline-block bg-navy text-white font-bold rounded-xl px-5 py-3">Abrir en Google Maps</a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="border-t-[1.5px] border-navy bg-navy text-crema">
+  <div class="max-w-5xl mx-auto px-4 py-8 flex flex-wrap items-center justify-between gap-3">
+    <p class="font-display font-black text-2xl">KRONCH<span class="text-coral">.</span></p>
+    <p class="text-sm text-crema/80">Heladería artesanal • La Rioja 98, Balvanera • Todos los días de 12 a 02 hs</p>
+  </div>
+</footer>
+
+<div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-navy text-white font-semibold text-sm rounded-full px-5 py-3 opacity-0 pointer-events-none transition-opacity duration-200" role="status"></div>
+
+<script>
+(function () {
+  'use strict';
+  var WA_NUMBER = '5491163327219';
+  var DIRECCION = 'La Rioja 98, Balvanera / Once, CABA';
+
+  // Precios editables: cambiá los valores acá o desde el botón "Editar precios" de la página.
+  var SIZES = [
+    { id: 'q',   name: 'Pote de 1/4 Kg', note: 'Hasta 3 sabores', max: 3, price: 9500 },
+    { id: 'h',   name: 'Pote de 1/2 Kg', note: 'Hasta 3 sabores', max: 3, price: 17500 },
+    { id: 'k',   name: 'Pote de 1 Kg',   note: 'Hasta 4 sabores', max: 4, price: 32000 },
+    { id: 'cu',  name: 'Caja de 3 Cucuruchos crocantes', note: 'Sin sabores: crocantes y listos', max: 0, price: 3000 }
+  ];
+  var CATS = [
+    { id: 'dulces',   name: 'Dulces de Leche',  items: ['Dulce de Leche Granizado', 'Súper Dulce de Leche'] },
+    { id: 'choco',    name: 'Chocolates',       items: ['Chocolate Amargo', 'Chocolate con Almendras'] },
+    { id: 'cremas',   name: 'Cremas',           items: ['Sambayón', 'Tramontana', 'Crema Americana', 'Menta Granizada'] },
+    { id: 'frutales', name: 'Frutales al Agua', items: ['Frutilla al Agua', 'Limón', 'Maracuyá'] }
+  ];
+
+  var state = { size: null, flavors: [], cat: CATS[0].id, cart: [], editing: false };
+  var $ = function (id) { return document.getElementById(id); };
+  var money = function (n) { return '$' + Number(n || 0).toLocaleString('es-AR'); };
+  var sizeById = function (id) { return SIZES.filter(function (s) { return s.id === id; })[0]; };
+
+  var toastTimer;
+  function toast(msg) {
+    var t = $('toast'); t.textContent = msg; t.style.opacity = 1;
+    clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.style.opacity = 0; }, 2200);
+  }
+
+  // Abierto ahora (hora de Buenos Aires, 12:00 a 02:00)
+  function updateOpen() {
+    var h = parseInt(new Intl.DateTimeFormat('es-AR', { hour: '2-digit', hour12: false, timeZone: 'America/Argentina/Buenos_Aires' }).format(new Date()), 10) % 24;
+    var open = h >= 12 || h < 2;
+    $('openText').textContent = open ? 'Abierto ahora (hasta 02:00 hs)' : 'Cerrado ahora (abrimos 12:00 hs)';
+    $('openDot').className = 'w-2.5 h-2.5 rounded-full ' + (open ? 'bg-pista dot-open' : 'bg-coral');
+  }
+
+  // Paso 1
+  function renderSizes() {
+    $('sizes').innerHTML = SIZES.map(function (s) {
+      var price = state.editing
+        ? '<input type="number" min="0" step="100" value="' + s.price + '" data-price="' + s.id + '" aria-label="Precio de ' + s.name + '" class="!w-32 !py-1.5 font-bold">'
+        : '<span class="font-display font-black text-3xl">' + money(s.price) + '</span>';
+      return '<div class="size-card card pop p-5 flex items-start justify-between gap-3" data-size="' + s.id + '" role="button" tabindex="0" aria-pressed="' + (state.size === s.id) + '">' +
+        '<div><h3 class="font-bold text-lg leading-tight">' + s.name + '</h3><p class="text-sm text-navy/70 mt-1">' + s.note + '</p></div>' +
+        '<div class="shrink-0 text-right">' + price + '</div></div>';
+    }).join('');
+  }
+  function selectSize(id) {
+    var s = sizeById(id);
+    state.size = id;
+    if (state.flavors.length > s.max) state.flavors = state.flavors.slice(0, s.max);
+    renderSizes(); renderBuild();
+    if (s.max > 0) { toast(s.name + ': ahora elegí los sabores'); $('sabores').scrollIntoView(); }
+  }
+  $('sizes').addEventListener('click', function (e) {
+    if (e.target.closest('input')) return;
+    var c = e.target.closest('[data-size]'); if (c) selectSize(c.dataset.size);
+  });
+  $('sizes').addEventListener('keydown', function (e) {
+    if (e.target.tagName === 'INPUT') return;
+    if (e.key === 'Enter' || e.key === ' ') { var c = e.target.closest('[data-size]'); if (c) { e.preventDefault(); selectSize(c.dataset.size); } }
+  });
+  $('sizes').addEventListener('input', function (e) {
+    var id = e.target.dataset.price; if (!id) return;
+    sizeById(id).price = Math.max(0, parseInt(e.target.value, 10) || 0);
+    renderBuild(); renderCart();
+  });
+  $('editToggle').addEventListener('click', function () {
+    state.editing = !state.editing;
+    this.textContent = state.editing ? 'Listo, guardar precios' : 'Editar precios';
+    this.setAttribute('aria-pressed', state.editing);
+    renderSizes();
+  });
+
+  // Paso 2
+  function renderTabs() {
+    $('tabs').innerHTML = CATS.map(function (c) {
+      var on = c.id === state.cat;
+      return '<button type="button" role="tab" aria-selected="' + on + '" data-cat="' + c.id + '" class="btn shrink-0 rounded-full border-[1.5px] border-navy px-4 py-2 text-sm font-bold ' + (on ? 'bg-navy text-white' : 'bg-white') + '">' + c.name + '</button>';
+    }).join('');
+  }
+  function renderFlavors() {
+    var cat = CATS.filter(function (c) { return c.id === state.cat; })[0];
+    $('flavorGrid').innerHTML = cat.items.map(function (f) {
+      var on = state.flavors.indexOf(f) > -1;
+      return '<button type="button" class="flavor text-left rounded-xl border-[1.5px] border-navy bg-white px-4 py-3 font-semibold flex items-center justify-between gap-2" data-flavor="' + f + '" aria-pressed="' + on + '"><span>' + f + '</span><span aria-hidden="true">' + (on ? '✓' : '+') + '</span></button>';
+    }).join('');
+  }
+  $('tabs').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-cat]'); if (!b) return;
+    state.cat = b.dataset.cat; renderTabs(); renderFlavors();
+  });
+  $('flavorGrid').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-flavor]'); if (!b) return;
+    var f = b.dataset.flavor, s = state.size && sizeById(state.size);
+    if (!s) { toast('Primero elegí un tamaño'); $('tamanos').scrollIntoView(); return; }
+    if (s.max === 0) { toast('Los cucuruchos no llevan sabores'); return; }
+    var i = state.flavors.indexOf(f);
+    if (i > -1) state.flavors.splice(i, 1);
+    else if (state.flavors.length >= s.max) { toast('Tu pote admite hasta ' + s.max + ' sabores'); return; }
+    else state.flavors.push(f);
+    renderFlavors(); renderBuild();
+  });
+  $('chips').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-remove]'); if (!b) return;
+    state.flavors.splice(+b.dataset.remove, 1); renderFlavors(); renderBuild();
+  });
+
+  function renderBuild() {
+    var s = state.size && sizeById(state.size);
+    if (!s) {
+      $('buildTitle').textContent = 'Primero elegí un tamaño.';
+      $('chips').innerHTML = ''; $('buildCounter').textContent = ''; $('addBtn').disabled = true; return;
+    }
+    $('buildTitle').textContent = s.name + ' • ' + money(s.price);
+    if (s.max === 0) {
+      $('chips').innerHTML = '<span class="text-sm text-navy/70">Esta opción no lleva sabores.</span>';
+      $('buildCounter').textContent = ''; $('addBtn').disabled = false; $('addBtn').textContent = 'Agregar al pedido'; return;
+    }
+    $('chips').innerHTML = state.flavors.length
+      ? state.flavors.map(function (f, i) {
+          return '<button type="button" data-remove="' + i + '" class="chip inline-flex items-center gap-2 bg-coral text-white font-semibold text-sm rounded-full pl-3 pr-2 py-1.5" aria-label="Quitar ' + f + '">' + f + '<span class="grid place-items-center w-5 h-5 rounded-full bg-white/25" aria-hidden="true">×</span></button>';
+        }).join('')
+      : '<span class="text-sm text-navy/70">Tocá un sabor para sumarlo.</span>';
+    $('buildCounter').textContent = state.flavors.length + ' de ' + s.max + ' sabores';
+    $('addBtn').disabled = state.flavors.length === 0;
+    $('addBtn').textContent = 'Agregar al pedido';
+  }
+  $('addBtn').addEventListener('click', function () {
+    var s = state.size && sizeById(state.size); if (!s) return;
+    if (s.max > 0 && !state.flavors.length) return;
+    state.cart.push({ size: s.id, flavors: state.flavors.slice() });
+    state.flavors = []; renderFlavors(); renderBuild(); renderCart();
+    toast('Agregado al pedido');
+  });
+
+  // Carrito
+  function total() { return state.cart.reduce(function (t, it) { return t + sizeById(it.size).price; }, 0); }
+  function renderCart() {
+    $('cartCount').textContent = state.cart.length;
+    $('cartTotal').textContent = money(total());
+    $('cartList').innerHTML = state.cart.length
+      ? state.cart.map(function (it, i) {
+          var s = sizeById(it.size);
+          return '<div class="py-3 flex items-start justify-between gap-3"><div><p class="font-bold">' + s.name + '</p>' +
+            '<p class="text-sm text-navy/70">' + (it.flavors.length ? it.flavors.join(', ') : 'Cucuruchos crocantes') + '</p></div>' +
+            '<div class="text-right shrink-0"><p class="font-bold">' + money(s.price) + '</p><button type="button" data-del="' + i + '" class="text-sm underline text-coral font-semibold">Quitar</button></div></div>';
+        }).join('')
+      : '<p class="py-4 text-navy/70">Todavía no agregaste nada. Elegí un tamaño y tus sabores para empezar.</p>';
+  }
+  $('cartList').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-del]'); if (!b) return;
+    state.cart.splice(+b.dataset.del, 1); renderCart();
+  });
+  function entrega() { return document.querySelector('input[name=entrega]:checked').value; }
+  document.querySelectorAll('input[name=entrega]').forEach(function (r) {
+    r.addEventListener('change', function () { $('direccionWrap').style.display = entrega() === 'envio' ? '' : 'none'; });
+  });
+
+  // WhatsApp
+  $('sendBtn').addEventListener('click', function () {
+    var err = $('formError'); err.textContent = '';
+    var nombre = $('nombre').value.trim(), dir = $('direccion').value.trim();
+    if (!state.cart.length) { err.textContent = 'Agregá al menos un producto al pedido.'; return; }
+    if (!nombre) { err.textContent = 'Escribí tu nombre.'; $('nombre').focus(); return; }
+    if (entrega() === 'envio' && !dir) { err.textContent = 'Escribí la dirección de entrega.'; $('direccion').focus(); return; }
+    var pago = document.querySelector('input[name=pago]:checked').value;
+    var lines = ['*Nuevo pedido - Heladería Kronch* 🍦', '', '*Cliente:* ' + nombre, ''];
+    state.cart.forEach(function (it, i) {
+      var s = sizeById(it.size);
+      lines.push((i + 1) + ') ' + s.name + ' - ' + money(s.price));
+      if (it.flavors.length) lines.push('   Sabores: ' + it.flavors.join(', '));
+    });
+    lines.push('', '*Total: ' + money(total()) + '*', '',
+      entrega() === 'envio' ? '*Envío a:* ' + dir : '*Retiro en:* ' + DIRECCION,
+      '*Pago:* ' + pago);
+    window.open('https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(lines.join('\n')), '_blank', 'noopener');
+  });
+
+  renderSizes(); renderTabs(); renderFlavors(); renderBuild(); renderCart(); updateOpen();
+  setInterval(updateOpen, 60000);
+})();
+</script>
+</body>
+</html>
